@@ -24,7 +24,18 @@
                     <h4 class="mb-1">Welcome to {{ config('variables.templateName') }}! 👋</h4>
                     <p class="mb-6">Please sign-in to your account and start the adventure</p>
 
-                    <form id="formAuthentication" class="mb-6" action="{{ url('/') }}" method="GET">
+                    <form id="formAuthentication" class="mb-6" action="{{ route('auth-login-basic') }}" method="POST">
+                        @csrf
+                        @if ($errors->any())
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <ul class="mb-0 ps-3">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        
                         <div class="mb-6">
                             <label for="email" class="form-label">Email or Username</label>
                             <input type="text" class="form-control" id="email" name="email-username" placeholder="Enter your email or username" autofocus />
@@ -52,12 +63,12 @@
                         </div>
                     </form>
 
-                    <p class="text-center">
-                        <span>New on our platform?</span>
-                        <a href="{{ url('auth/register-basic') }}">
-                            <span>Create an account</span>
-                        </a>
-                    </p>
+                <p class="text-center">
+                    <span>New on our platform?</span>
+                    <a href="{{ route('auth-register-basic') }}">
+                        <span>Create an account</span>
+                    </a>
+                </p>
                 </div>
             </div>
             <!-- /Register -->

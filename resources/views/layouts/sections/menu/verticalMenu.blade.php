@@ -21,7 +21,23 @@ use Illuminate\Support\Facades\Route;
     <ul class="menu-inner py-1">
         @foreach ($menuData[0]->menu as $menu)
 
-        {{-- adding active and open class if child is active --}}
+        {{-- فحص الصلاحيات والأدوار من حزمة Spatie --}}
+        @php
+        $canAccess = true;
+
+        if (isset($menu->permissions)) {
+            $canAccess = auth()->check() && auth()->user()->canAny((array) $menu->permissions);
+        } elseif (isset($menu->permission)) {
+            $canAccess = auth()->check() && auth()->user()->canAny((array) $menu->permission);
+        } elseif (isset($menu->role)) {
+            $canAccess = auth()->check() && auth()->user()->hasAnyRole((array) $menu->role);
+        }
+        @endphp
+
+        {{-- إذا لم يمتلك المستخدم الصلاحية، يتم تخطي هذا العنصر وعدم عرضه --}}
+        @if (!$canAccess)
+            @continue
+        @endif
 
         {{-- menu headers --}}
         @if (isset($menu->menuHeader))

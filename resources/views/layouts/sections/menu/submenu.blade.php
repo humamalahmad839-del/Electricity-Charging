@@ -6,6 +6,24 @@ use Illuminate\Support\Facades\Route;
   @if (isset($menu))
     @foreach ($menu as $submenu)
 
+    {{-- فحص الصلاحيات والأدوار للقوائم الفرعية --}}
+    @php
+    $canAccessSub = true;
+
+    if (isset($submenu->permissions)) {
+        $canAccessSub = auth()->check() && auth()->user()->canAny((array) $submenu->permissions);
+    } elseif (isset($submenu->permission)) {
+        $canAccessSub = auth()->check() && auth()->user()->canAny((array) $submenu->permission);
+    } elseif (isset($submenu->role)) {
+        $canAccessSub = auth()->check() && auth()->user()->hasAnyRole((array) $submenu->role);
+    }
+    @endphp
+
+    {{-- إذا لم يمتلك المستخدم الصلاحية، يتم تخطي العنصر الفرعي وعدم عرضه --}}
+    @if (!$canAccessSub)
+        @continue
+    @endif
+
     {{-- active menu method --}}
     @php
       $activeClass = null;
